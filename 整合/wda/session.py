@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from . import jsoncache
+
 from .contracts import SCHEMA_VERSION, atomic_write_json, new_id
 
 from .logging_setup import get_logger
@@ -364,10 +366,10 @@ def _persisted_keys() -> list[str]:
             return []
         out: list[str] = []
         for p in d.glob("*.json"):
-            try:
-                out.append(str(json.loads(p.read_text(encoding="utf-8")).get("key") or p.stem))
-            except Exception:  # noqa: BLE001
-                out.append(p.stem)
+            # 这里只需要文件里的 key，但以前是「每个文件都完整解析一遍」。
+            # 25 个会话 = 25 次读盘 + 25 次解析，而这时刻都在被团队状态轮询。
+            data = jsoncache.load(p, None)
+            out.append(str((data or {}).get("key") or p.stem) if isinstance(data, dict) else p.stem)
         return out
     except Exception:  # noqa: BLE001
         return []
@@ -379,7 +381,9 @@ def _load_persisted(key: str) -> SessionState:
         path = _persist_path(key)
         if not path.is_file():
             return st
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = jsoncache.load(path, None)
+        if not isinstance(data, dict):
+            return st
         st.session_id = str(data.get("session_id") or data.get("id") or st.session_id)
         st.title = str(data.get("title") or "")[:120]
         st.owner_uid = str(data.get("owner_uid") or (data.get("scope") or {}).get("owner_uid") or "")

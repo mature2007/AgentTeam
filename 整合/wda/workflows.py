@@ -30,6 +30,8 @@ from pathlib import Path
 from threading import RLock
 from typing import Any
 
+from . import jsoncache
+
 from .config import DATA_DIR
 from .logging_setup import get_logger
 
@@ -160,12 +162,11 @@ def list_workflows() -> list[dict[str, Any]]:
         return []
     items: list[dict[str, Any]] = []
     for path in DIR.glob("*.json"):
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError) as exc:
-            log.warning("工作流文件读不了（跳过）：%s", exc)
+        data = jsoncache.load(path, None)
+        if not isinstance(data, dict):
+            log.warning("工作流文件读不了（跳过）：%s", path.name)
             continue
-        if isinstance(data, dict) and data.get("id"):
+        if data.get("id"):
             items.append(data)
     items.sort(key=lambda d: str(d.get("used_at") or d.get("created_at") or ""), reverse=True)
     return items

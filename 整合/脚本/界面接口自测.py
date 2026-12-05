@@ -62,7 +62,18 @@ async def main() -> int:
                 problems.append(f"{name}: 隐藏功能没有拒绝")
             continue
         if name not in HANDLERS:
-            problems.append(f"{name}: 没有处理函数")
+            # >> 没有处理器不等于不合格，但必须「说清楚」 <<
+            # 内核确实没这个能力时，dispatch 应该回 bot/not-implemented 并带原因。
+            # 只要它不是「已关闭」、也不是静默成功，就算诚实回答。
+            try:
+                await dispatch(name, {})
+            except BotError as exc:
+                if exc.code != "bot/not-implemented":
+                    problems.append(f"{name}: 缺处理器却回了 {exc.code}")
+                elif len(exc.message.strip()) < 10:
+                    problems.append(f"{name}: 缺处理器但没给原因")
+            else:
+                problems.append(f"{name}: 没有处理器却成功返回")
             continue
         if name in SKIP_LIVE:
             continue
@@ -73,7 +84,8 @@ async def main() -> int:
                 problems.append(f"{name}: 不该拒绝")
         except Exception as exc:  # noqa: BLE001
             problems.append(f"{name}: {type(exc).__name__}: {exc}")
-    print(f"前端接口 {len(names)} 个，已核对。")
+    implemented = len([n for n in names if n in HANDLERS])
+    print(f"前端接口 {len(names)} 个：有处理器 {implemented} 个，明确说明缺的 {len(names) - implemented} 个，已逐个核对。")
     if problems:
         print("\n".join(problems))
         return 1

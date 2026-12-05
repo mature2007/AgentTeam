@@ -34,6 +34,8 @@ except ImportError:  # pragma: no cover - POSIX 使用 fcntl
     msvcrt = None
 from urllib.parse import quote_plus
 
+from . import jsoncache
+
 from .config import DATA_DIR
 from .logging_setup import get_logger
 from .skills import get_skills
@@ -823,10 +825,9 @@ def _normalize_employee_state(value: Any) -> dict[str, Any]:
 def _load_employee_state_unlocked() -> dict[str, Any]:
     if not EMPLOYEE_FILE.exists():
         return _default_state()
-    try:
-        raw = json.loads(EMPLOYEE_FILE.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise EmployeeConfigError("数字员工配置损坏，未加载且不会覆盖原文件") from exc
+    raw = jsoncache.load(EMPLOYEE_FILE, None, copy_value=True)
+    if raw is None:
+        raise EmployeeConfigError("数字员工配置损坏，未加载且不会覆盖原文件")
     return _normalize_employee_state(raw)
 
 

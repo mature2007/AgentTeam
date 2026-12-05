@@ -411,6 +411,12 @@ class LocalWSAdapter(MessageAdapter):
         host = "0.0.0.0" if cfg.allow_lan else cfg.host
 
         app = MiniApp(title="AgentTeam · 控制台", server_token=self.cfg.web.token)
+
+        # 方舟的图片/视频生成接口。**先在提交前占住请求号**，
+        # 重试不会变成第二笔生成费用 —— 见 media_api 里那段注释。
+        from ..media_api import register_media_routes
+
+        register_media_routes(app)
         bus = self.bus
         adapter = self
         from ..bot import install as install_bot

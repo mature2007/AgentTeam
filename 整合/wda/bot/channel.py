@@ -6,24 +6,21 @@ import inspect
 from typing import Any
 
 from ..webapp import Response
-from .errors import BotError, refused
+from .errors import BotError, not_implemented, refused
 from .handlers import HANDLERS  # noqa: F401  登记副作用
+from . import engine_api  # noqa: F401  登记副作用：界面那批端点的落点
 from .runtime import runtime
 
-# 这次不开放的功能。界面上的入口也会藏起来。
-_HIDDEN_EXACT = {
-    "schedules", "schedule-enable", "schedule-create", "schedule-delete", "schedule-pause",
-    "chatgpt", "chatgpt-models", "chatgpt-sign-in", "chatgpt-cancel", "chatgpt-sign-out",
-    "repo-stars", "release-notes-claim", "notices", "hello", "secret-store",
-    "diagnostics", "diagnostics-log", "diagnostics-clear",
-    "update-check", "update-install", "dsh-update-install",
-}
-# engine- 前缀整体关掉，但 Agent 预设那三个是这一版真实现的，单独放行。
-_HIDDEN_PREFIXES = (
-    "memory-", "computer-", "browser-", "im-", "phone-", "engine-",
-    "local-agent", "telemetry-", "speech-", "deepseek-",
-    "add-agent", "remove-agent", "agent-",
-)
+# 这次不开放的功能。
+#
+# >> 这里原来是 109 个「界面在调、内核没做」的端点名单 <<
+# 它们被当成「已关闭」回给界面，但那 109 个接口**一个处理器都没有**——
+# 用户点下去看到的「这个功能已关闭」根本不是开关状态，而是「没做」。
+# 现在改成：没处理器就回 bot/not-implemented（并说明缺什么），
+# 真的按策略关掉的才列在这里。目前没有。
+_HIDDEN_EXACT: set[str] = set()
+_HIDDEN_PREFIXES: tuple[str, ...] = ()
+
 _OPEN_NAMES = frozenset({
     "engine-presets-list", "engine-presets-read", "engine-presets-default",
     "preset-mine-save", "preset-mine-remove", "preset-builtin-toggle",
@@ -39,9 +36,17 @@ def hidden(name: str) -> bool:
 
 
 async def dispatch(name: str, payload: Any) -> Any:
-    if hidden(name) or name not in HANDLERS:
+    if hidden(name):
         raise refused()
-    fn = HANDLERS[name]
+    fn = HANDLERS.get(name)
+    if fn is None:
+        # >> 「没有这个接口」不能回「这个功能已关闭」 <<
+        # 界面一共调 291 个端点，内核只实现了其中一部分。以前这里把两种情况
+        # 合并成一句话，结果是：用户点了一个根本没做的按钮，界面说「已关闭」，
+        # 他就去设置里找开关 —— 找不到。查这个问题花掉的时间，比实现它多。
+        from .engine_api import missing_reason
+
+        raise not_implemented(missing_reason(name))
     result = fn(payload if isinstance(payload, dict) else {})
     if inspect.isawaitable(result):
         result = await result
@@ -66,3 +71,7 @@ def install(app, adapter, bus) -> None:
 
     from .stream import install_streams
     install_streams(app)
+
+    # 界面插件的清单与静态文件。界面一挂载就要它（ui/src/ui-plugin-loader.js），
+    # 少它控制台里会留一条 404 —— 功能不致命，但「界面调、后端没接」正是这次要清掉的东西。
+    engine_api.install(app)
