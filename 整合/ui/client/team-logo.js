@@ -7,11 +7,12 @@ export function TeamLogo({ size = 28, className }) {
     'aria-label': 'AgentTeam 标志',
     className,
     style: {
-      display: 'inline-block',
+      display: 'inline-flex',
       flexShrink: 0,
       width: size,
       height: size,
       verticalAlign: 'middle',
+      color: 'var(--bt-ink)',
       backgroundColor: 'currentColor',
       mask: `url("${teamLogoUrl}") center / contain no-repeat`,
       WebkitMask: `url("${teamLogoUrl}") center / contain no-repeat`,

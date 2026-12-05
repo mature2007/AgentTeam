@@ -37,6 +37,7 @@ import { RIGHT_PANE_TAB_SLOT, ShellOverlayHost, slots, useSlotEntries } from './
 export { ShellOverlayHost }
 import { createTeam } from './team.js'
 import { conversationTitleOf, useWindowTitle } from './window-title.js'
+import { GroupConversation } from './group-conversation.js'
 
 const LazyWorkspacePaneBody = createRetryableLazy(
   createChunkLoader(() => import('./right-panel.js'), /\/right-panel(?:-[^/?#]+)?\.js(?:$|[?#])/i),
@@ -341,6 +342,8 @@ export function App({ initialTeam } = {}) {
   const rightPanel = hooks.useUi(state => state.rightPanel)
   const readOnly = hooks.useRoster(value => Boolean(value.readOnly))
   const rosterReady = hooks.useRoster(value => Boolean(value.ready))
+  const groupRoster = hooks.useRoster(value => value)
+  const activeRoom = groupRoster.roomsById?.[shown]
   const registryVersion = hooks.useRegistry(value => value)
   // Activate page-scoped UI plugins lazily as their pages open.
   usePluginPage('chat', Boolean(shown), pluginRuntime)
@@ -945,7 +948,9 @@ export function App({ initialTeam } = {}) {
     sidebarPanel ? h(ChatErrorBoundary, { name: 'sidebar-panel', resetKey: sidebarPanel.key, variant: 'pane', actions },
       h(SidebarMainPanel, { entry: sidebarPanel, onClose: closeSidebarPanel })) : null,
     h('div', { className: 'dsb-conversation-seat', hidden: sidebarPanelOpen },
-    shown ? h(Fragment, { key: chatKey },
+    shown ? activeRoom ? h(GroupConversation, { key: activeRoom.id, room: activeRoom, roster: groupRoster, actions },
+      h(ChatErrorBoundary, { name: 'chat', resetKey: chatKey, variant: 'pane', actions },
+        h(Chat, { key: chatKey, sessionId: shown, team, classic: false, onViewingSubagentChange: setViewingSubagent }))) : h(Fragment, { key: chatKey },
       h('div', { className: shownAgent ? 'dsb-head dsb-head-classic' : 'dsb-head' },
         h(ChatErrorBoundary, { name: 'header', resetKey: `${surfaceMode}:${chatKey ?? ''}`, variant: 'compact', actions },
           shownAgent

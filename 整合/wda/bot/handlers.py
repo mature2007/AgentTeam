@@ -451,7 +451,10 @@ def set_flags(payload: dict) -> dict:
     if not isinstance(flags, dict):
         flags = {}
     body = _body(payload)
-    flags[str(body.get("id") or "")] = {key: value for key, value in body.items() if key != "id"}
+    entry_id = str(body.get("id") or "")
+    current = flags.get(entry_id, {})
+    flags[entry_id] = {**(current if isinstance(current, dict) else {}),
+                       **{key: value for key, value in body.items() if key != "id"}}
     write_json("flags.json", flags)
     return {"ok": True}
 
