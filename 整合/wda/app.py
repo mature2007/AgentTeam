@@ -1536,12 +1536,18 @@ class Agent:
 
         # ---------------- 2. 控制命令
         forum_handoff = (msg.raw or {}).get("via") == "forum_handoff" and not employee_id
-        if msg.channel == "local" and not employee_id and not forum_handoff:
+        if msg.channel == "local" and (msg.raw or {}).get("via") != "forum_handoff":
             search = re.fullmatch(r"知乎搜索\s*[:：]\s*(.*)", text, re.DOTALL)
             if search:
                 from .zhihu_search import search_zhihu
 
-                reply = await search_zhihu(search.group(1).strip())
+                from .toolkit import build_toolbox
+
+                box = await build_toolbox(employee_id=employee_id, want_mcp=False, allowlist={"zhihu_search"})
+                if box.allows("zhihu_search"):
+                    reply = await search_zhihu(search.group(1).strip())
+                else:
+                    reply = "当前岗位或运行环境未开放知乎搜索。"
                 await self._reply(msg, reply)
                 st.add_assistant(reply)
                 return
