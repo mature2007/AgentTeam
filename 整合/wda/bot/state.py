@@ -143,12 +143,15 @@ def build_state() -> dict[str, Any]:
 
 def _chief(sessions, cfg, default_ref: str, picked: dict[str, str]) -> dict[str, Any]:
     active = next((item for item in sessions if not item.employee_id), None)
+    if active is None:
+        active = get_sessions().create("me", title="Chief")
+        sessions.append(active)
     return {
         "id": "chief",
         "name": "Chief",
         "main": True,
         "role": "主管",
-        "sessionId": active.key if active else "chief",
+        "sessionId": active.key,
         "parts": [],
         "model": picked.get("chief") or default_ref,
         "tasks": [],
