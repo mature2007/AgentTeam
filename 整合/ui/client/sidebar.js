@@ -1638,7 +1638,7 @@ export function BrandMark({ size = 24 }) {
   return h('span', { className: 'bt-brand-whale' }, h(TeamLogo, { size }))
 }
 export function BrandName() {
-  return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 14 } }, h(TeamLogo, { size: 28 }), 'AgentTeam')
+  return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 14, lineHeight: '24px' } }, h(TeamLogo, { size: 24 }), 'AgentTeam')
 }
 
 // With the whale holding the settings seat, the Bot row is just the account menu;
