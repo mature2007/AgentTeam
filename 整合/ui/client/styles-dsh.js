@@ -1,6 +1,5 @@
 // Plugin-only CSS overrides and DSH custom-property bridges.
-// Loaded only by the DSH plugin entry (`ds-bot/src/client/index.js`);
-// never imported by the desktop app (`app/ui/src/main.js`).
+// Loaded by `ui/client/index.js`; the desktop entry is `ui/src/main.js`.
 import { DSH_NARROW } from './frame-layout.js'
 import { SPRING_POP, SPRING_SLIDE, SPRING_TAP, spring } from './motion.js'
 import { REPLY_FAMILY } from '../shared/reply-fonts.js'

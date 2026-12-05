@@ -979,24 +979,6 @@ class RouterConfig(ConfigModel):
 
 
 
-class KernelConfig(ConfigModel):
-    """Agent 内核用哪一套。
-
-    native = 本项目的自研循环（默认，和办公/系统/代码模式共用权限闸门）
-    dsh    = 通过 ACP 驱动 DeepSeek Harness（模型能力更强，但工具策略由
-             harness 自己管，不经过本项目的 SecurityGate）
-
-    默认 native：换内核是大改，必须是**显式选择**，不能悄悄接管。
-    """
-
-    backend: str = "native"
-    #: DSH 运行时目录（含 node_modules/@deepseek-ai/dsh）；空=自动探测
-    dsh_home: str = ""
-    #: 走 dsh 时是否允许它自己的工具（bash/写文件）。默认关：
-    #: 开了之后它的动作不经过我们的确认与路径白名单。
-    dsh_allow_tools: bool = False
-
-
 class PlanConfig(ConfigModel):
     """Token 套餐（商业化用）。不填 = 不显示套餐进度。
 
@@ -1098,7 +1080,6 @@ class AppConfig(ConfigModel):
     overseas: OverseasConfig = Field(default_factory=OverseasConfig)
     volcengine: VolcengineConfig = Field(default_factory=VolcengineConfig)
     platforms: PlatformsConfig = Field(default_factory=PlatformsConfig)
-    kernel: KernelConfig = Field(default_factory=KernelConfig)
     #: 是否把每条消息的耗时写日志（用于验证 3s 首响指标）
     trace_latency: bool = True
 

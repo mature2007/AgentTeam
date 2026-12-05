@@ -67,10 +67,14 @@ def test_integrated_http_routes():
                 assert "no-store" in response.headers["cache-control"]
                 root = Path(__file__).resolve().parents[1]
                 assert response.content == (root / "ui" / "dist" / "index.html").read_bytes()
-                for route in ("/health", "/ready", "/console", "/api/groups", "/api/mcp", "/api/library/index", "/docs"):
+                for route in ("/health", "/ready", "/api/groups", "/api/mcp", "/api/library/index", "/docs"):
                     result = await client.get(route)
                     assert result.status_code == 200, (route, result.text)
                     assert result.headers.get("x-request-id")
+                # 旧单文件控制台已移除；/console 只做跳转，不该 404。
+                legacy = await client.get("/console", follow_redirects=False)
+                assert legacy.status_code == 302, legacy.text
+                assert legacy.headers["location"] == "/"
                 presets = await client.post("/api/bot", json={"endpoint": "engine-presets-list", "payload": {}})
                 assert presets.json()["ok"] is True
         finally:

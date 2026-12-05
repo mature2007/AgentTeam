@@ -1,5 +1,5 @@
 // Static re-exports of Settings sub-pages for single-file plugin builds and synchronous
-// unit tests. The desktop Vite build aliases this module to `app/ui/src/settings-pages-lazy.js`
+// unit tests. The desktop Vite build aliases this module to `ui/src/settings-pages-lazy.js`
 // so each Settings page loads on demand when navigated to.
 export { AboutPage } from './about.js'
 export { ApiPage } from './api-page.js'

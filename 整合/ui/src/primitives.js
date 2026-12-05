@@ -1,5 +1,5 @@
 // The window's own versions of the DSH interface primitives the Bot views draw with (see
-// ds-bot/src/client/dsh-primitives.js and vite.config.js).
+// ui/client/dsh-primitives.js and vite.config.js).
 import { Fragment, createContext, createElement as h, isValidElement, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { jsx, jsxs } from 'react/jsx-runtime'
 import { toJsxRuntime } from 'hast-util-to-jsx-runtime'
@@ -692,7 +692,7 @@ export function MarkdownText({ text, labels, variant, streaming = false, onOpenF
     : content
 }
 
-// Settings icons, drawn by AgentTeam (ds-bot/src/client/icons.js). DSH's take a `size`.
+// Settings icons, drawn by AgentTeam (ui/client/icons.js). DSH's take a `size`.
 const sized = Icon => function SizedIcon({ size, className }) {
   return h('span', { className, style: size ? { display: 'inline-flex', width: size, height: size } : undefined }, h(Icon))
 }

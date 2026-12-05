@@ -1,6 +1,6 @@
-// Plugin-only paste-card wiring for DSH's contenteditable composer and attachment rail.
+// Paste-card wiring for DSH's contenteditable composer and attachment rail.
 // Shared PasteCard / PASTE_LIMIT / foldPastedText / pastedName / PASTE_CSS live in `paste-card.js`.
-// Never imported by the desktop app (`app/ui/src/main.js`).
+// The desktop entry is `ui/src/main.js`.
 import { createElement as h, useEffect, useRef } from 'react'
 import { PASTE_LIMIT, PasteCard, blockLives, foldPastedText, pasteLinks, pastedName, putBackText } from './paste-card.js'
 

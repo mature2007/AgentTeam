@@ -1,7 +1,7 @@
 // Failed-send recovery bar shown above the composer when a message fails to send
 // while the user is already typing the next message (or after switching back).
 // Never overwrites the user's active draft; lets them Retry, Restore to input, or Dismiss.
-// State and reload-guard registration live in `ds-bot/src/client/team-core/drafts.js`.
+// State and reload-guard registration live in `ui/client/team-core/drafts.js`.
 import { createElement as h } from 'react'
 import { t } from '../client/i18n.js'
 import { CloseIcon } from '../client/icons.js'

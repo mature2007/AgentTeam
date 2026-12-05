@@ -186,7 +186,7 @@ export function parseOfficeCliCommand(command) {
     if (tok.startsWith('--output=')) { outputPath = tok.slice(9); continue }
     if (tok === '--in-place') { inPlace = true; continue }
     if (tok.startsWith('-')) {
-      // Skip value for known value flags (matching ds-bot/src/office/cli.js options).
+      // Skip value for known value flags (matching the office CLI options).
       if (['--sheet', '--range', '--slides', '--slide', '--cols', '--width', '--format', '--dpi', '--pages', '--json-file', '--spec', '--against', '--ops', '--order'].includes(tok)) i += 1
       continue
     }

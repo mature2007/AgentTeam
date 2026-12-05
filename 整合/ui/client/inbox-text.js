@@ -1,5 +1,5 @@
-// What an inbox item says, shared by the desktop page (inbox.js) and the phone's Needs
-// you page (mobile/src/nav/pending.ts). No React here: each side passes its own `t`, so
+// What an inbox item says, shared by the inbox page (inbox.js) and the Needs
+// list. No React here: each side passes its own `t`, so
 // both read the same English keys from the one dictionary.
 
 /** The groups, in the order they are worked, with their titles. */

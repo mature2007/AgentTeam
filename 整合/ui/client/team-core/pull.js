@@ -7,7 +7,7 @@ import { deepEqual } from '../sources.js'
 import { indexRoster } from './roster.js'
 import { persistPrefs } from './store.js'
 
-// Live roster fields sent by `ds-bot/src/host/channel.js` that can change without
+// Live roster fields sent by the kernel's bot channel (`wda/bot/state.py`) that can change without
 // bumping `state.revision`. Each entry specifies its comparison mode and default.
 export const LIVE_ROSTER_FIELDS = [
   { key: 'readOnly', mode: 'nullable', fallback: null },

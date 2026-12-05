@@ -1,4 +1,4 @@
-// Desktop adapter over AgentTeam's shared `QueueDockPresenter` (`ds-bot/src/client/queue-dock.js`).
+// Desktop adapter over AgentTeam's shared `QueueDockPresenter` (`ui/client/queue-dock.js`).
 // Adapts live `sessionQueues` + `/api/bot` image preview + withdraw-to-composer into the
 // same presenter used by DSH Web plugin mode so defaults, labels, and Escape handling stay aligned.
 import { createElement as h, useCallback, useMemo } from 'react'

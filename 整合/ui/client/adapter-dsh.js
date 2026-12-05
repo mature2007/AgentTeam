@@ -1,6 +1,6 @@
-// Plugin-only DOM adapter: bridges DSH's private DOM classes/attributes onto AgentTeam's
+// DOM adapter: bridges DSH's private DOM classes/attributes onto AgentTeam's
 // explicit `data-bt-*` contract so shared client modules never query DSH internals.
-// Never imported by the desktop app (`app/ui/src/main.js`).
+// The desktop entry is `ui/src/main.js`.
 import { registerHostNodeSync } from './chat-room.js'
 import { acquireInert, releaseInert } from './overlay-hooks.js'
 

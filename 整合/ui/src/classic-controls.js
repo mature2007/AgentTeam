@@ -38,7 +38,7 @@ function classicPresetDescription(opt) {
   return opt?.description ?? ''
 }
 
-// Original minimal permission icons drawn on the 20x20 stroke grid used by ds-bot/icons.js.
+// Original minimal permission icons drawn on the 20x20 stroke grid used by ui/client/icons.js.
 function ReadOnlyIcon() {
   return h('svg', { width: 14, height: 14, viewBox: '0 0 20 20', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
     h('rect', { x: 4.5, y: 9, width: 11, height: 8, rx: 2 }),

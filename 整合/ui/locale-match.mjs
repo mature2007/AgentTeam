@@ -1,6 +1,5 @@
-// Pure UI locale matching helpers shared between the Electron main process (app/src/main.mjs)
-// and the desktop renderer (app/ui/src/locale.js). Lives under app/src/ so electron-builder
-// ships it inside packaged desktop builds.
+// Pure UI locale matching helpers shared between the launcher
+// and the desktop renderer (ui/src/locale.js).
 
 const SUPPORTED = new Set(['zh', 'zh-TW', 'ja', 'ko', 'es', 'fr', 'de'])
 

@@ -1,5 +1,5 @@
 // DM current-segment chat over `api/bot/session` (host/session-follow.js) and
-// `ds-bot/src/client/session-log.js`: follows DSH frames directly, pages earlier
+// `ui/client/session-log.js`: follows DSH frames directly, pages earlier
 // messages via `session-page`, bridges earlier segments via `EarlierParts`, and renders
 // user messages, settled card replies, Markdown replies, thinking, tool calls
 // (via `tool.call.toolview` -> `WidgetCell` for `show_view` / `GenericToolCard`),

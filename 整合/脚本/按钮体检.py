@@ -3,7 +3,7 @@
 
 为什么需要它
 ------------
-`界面交互验证.py` 只覆盖侧栏 / 建档 / 数字员工三块，其余面板的按钮
+`界面冒烟.py` 只覆盖首屏加载与报错，其余面板的按钮
 从来没有被真点过。改版后最常见的事故不是页面白屏，而是按钮还在、
 `onclick` 丢了 —— 看起来正常，点下去什么也不发生。
 
@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -184,8 +185,7 @@ def 体检当前页(c: CDP) -> tuple[int, list[dict]]:
 
 
 def main() -> int:
-    prof = (r"C:\Users\Administrator\AppData\Local\Temp\btn_"
-            + str(int(time.time() * 1000) % 100000))
+    prof = tempfile.mkdtemp(prefix="btn_")
     port = 9700 + int(time.time() * 10) % 90
     proc = subprocess.Popen(
         [EDGE, "--headless=new", "--disable-gpu", "--no-sandbox",

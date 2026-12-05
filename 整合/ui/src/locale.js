@@ -1,7 +1,7 @@
 // Reactive locale service for the desktop app's own interface, matching DSH's locale
 // contract (`getLocale`, `register`, `bind`) while adding user language selection and
 // persistence in `localStorage`. Kept free of React imports so non-React modules and
-// host-side tests (`ds-bot/test/frontend-audit-regressions.test.js`) can import it directly.
+// host-side tests can import it directly.
 
 import { pickPreferredLanguageTag, resolveLocale } from '../locale-match.mjs'
 

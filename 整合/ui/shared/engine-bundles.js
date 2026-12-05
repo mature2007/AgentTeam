@@ -1,5 +1,5 @@
 // Shared blocklists for DSH engine bundles across AgentTeam's Plugins catalog (`plugins-page.js`)
-// and the desktop app's Engine plugins settings (`app/ui/src/engine-settings.js`).
+// and the desktop app's Engine plugins settings (`ui/src/engine-settings.js`).
 
 // Internal DSH profiles and low-level engine bundles that must never surface in either list.
 export const HIDDEN_ENGINE_BUNDLES = new Set([

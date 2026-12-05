@@ -446,19 +446,20 @@ class LocalWSAdapter(MessageAdapter):
             page = dist / "index.html" if dist is not None else None
             if page is not None and page.is_file():
                 return Response.file(page, content_type="text/html; charset=utf-8", headers=no_store)
-            html = WEB_DIR / "index.html"
-            if not html.exists():
-                return Response.html(
-                    "<h1>控制台页面缺失</h1><p>wda/web/index.html 不存在。</p>", status=500
-                )
-            return Response.file(html, content_type="text/html; charset=utf-8")
+            # ui/dist 是唯一前端真相。没构建过就说清楚缺什么，别再指回旧页面。
+            return Response.html(
+                "<h1>界面还没构建</h1><p>先执行：cd ui &amp;&amp; npm install &amp;&amp; npm run build</p>",
+                status=503,
+            )
 
         @app.get("/console")
         async def legacy_index(query: dict) -> Response:
-            html = WEB_DIR / "index.html"
-            if not html.exists():
-                return Response.error(404, "原来的控制台页面不在")
-            return Response.file(html, content_type="text/html; charset=utf-8")
+            # 旧单文件控制台已移除，这里只做跳转，别让书签变成 404。
+            return Response(
+                status=302,
+                content_type="text/html; charset=utf-8",
+                headers=[("location", "/")],
+            )
 
         @app.get("/shell/agentteam-bridge.js")
         async def shell_bridge(query: dict) -> Response:

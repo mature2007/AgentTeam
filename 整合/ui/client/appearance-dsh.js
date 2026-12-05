@@ -1,6 +1,6 @@
-// Plugin-only appearance CSS bridge: mirrors AgentTeam's typography settings onto
+// Appearance CSS bridge: mirrors AgentTeam's typography settings onto
 // DSH's `--dsh-font-family-*` and `--dsh-content-font-size` custom properties.
-// Never imported by the desktop app (`app/ui/src/main.js`).
+// The desktop entry is `ui/src/main.js`.
 import { fontStack, readAppearance } from '../shared/appearance.js'
 
 export function dshAppearanceCss({ appearance, fonts = false } = {}) {

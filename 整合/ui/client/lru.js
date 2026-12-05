@@ -1,6 +1,6 @@
 // Pure-JS bounded LRU helpers with no React dependency so Node build scripts
-// (e.g. app/scripts/start-assets.mjs) can import pure client modules like characters.js
-// without ds-bot/node_modules installed.
+// can import pure client modules like characters.js
+// without ui/node_modules installed.
 
 export function lruGet(map, key) {
   if (!map.has(key)) return undefined

@@ -1,4 +1,4 @@
-// Projects a SessionLog (ds-bot/src/client/session-log.js) into ordered display rows
+// Projects a SessionLog (ui/client/session-log.js) into ordered display rows
 // for a Bot's own chat (current segment): user messages, settled card replies, assistant
 // replies with thinking and local-agent activity, paired native & PTC tool calls
 // (preparing -> start -> result, keeping DSH's ToolCallBlock & PartialArguments contracts),
@@ -14,7 +14,7 @@ const HIDDEN_BOT_ROLES = new Set(['kickoff', 'room', 'goal', 'task-handoff', 'ha
 const INTERRUPTED_ERROR = Object.freeze({ name: 'Interrupted', code: 'interrupted' })
 
 // Strips a leading `<signature>...</signature>` reasoning prefix meant for the model,
-// matching ds-bot/src/client/turn-reasoning.js.
+// matching ui/client/turn-reasoning.js.
 function visibleReasoning(text) {
   if (typeof text !== 'string' || text === '') return ''
   if (text[0] !== '<') return text
@@ -44,7 +44,7 @@ export function splitReasoning(blocks) {
 }
 
 // Exact reasoning span from DSH's timed compact stream on a committed assistant/message
-// (same calculation as ds-bot/src/host/thinking.js).
+// (same calculation as the thinking steps reported by the kernel).
 export function streamReasoningMs(stream) {
   let first
   let last

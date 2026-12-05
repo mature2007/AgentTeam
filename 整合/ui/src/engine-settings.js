@@ -136,7 +136,7 @@ const DEDICATED_NAMESPACES = new Set([
 const WEB_SEARCH_NAMESPACES = ['web-search-deepseek', 'web-deepseek-api', 'web']
 const CREDENTIAL_REF_RE = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/
 
-// AgentTeam bans DSH subagent/delegation tools (see ds-bot/src/host/tools.js); never surface their config or bundles.
+// AgentTeam bans DSH subagent/delegation tools; never surface their config or bundles.
 const BANNED_NAMESPACES = new Set([
   'subagent',
   'subagent-model-selection-settings',

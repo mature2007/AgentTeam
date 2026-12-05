@@ -1,6 +1,6 @@
 // Top-level confirmation dialog host for `requestWindowReload()`.
 // Kept separate from `./reload-action.js` so pure-JS desktop helpers (`retryable-lazy.js`)
-// never pull `react` across the `ds-bot/` package boundary when `ds-bot/node_modules` is absent.
+// never pull `react` across the `ui/client/` boundary when `ui/node_modules` is absent.
 import { createElement as h, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from './i18n.js'

@@ -21,8 +21,7 @@ const appResolved = new Map([
 ])
 
 // Scoped desktop lazy aliases: redirect heavy optional modules ONLY when imported from
-// cold-start eager files, while keeping direct imports inside lazy chunks and the DSH
-// plugin bundle (`ds-bot/client.js`) completely unchanged.
+// cold-start eager files, while keeping direct imports inside lazy chunks completely unchanged.
 const EAGER_IMPORTERS = new Set([
   'client/mark.js',
   'client/cells.js',
@@ -196,8 +195,8 @@ const dsBotEagerCss = {
 // The plugin's Bot views take DSH's interface primitives from one module; the window does
 // not load DSH's interface, so its own module stands in for that one. Settings entry/pages
 // and cold-start optional modules also alias to React.lazy wrappers in the desktop build
-// while staying static in the plugin bundle. Bare packages imported by ../ds-bot/src/client/
-// resolve from app/node_modules so CI packaging works without a separate ds-bot install.
+// while staying static in the client bundle. Bare packages imported by ../client/
+// resolve from ui/node_modules.
 const ownPrimitives = {
   name: 'ds-bot-primitives',
   enforce: 'pre',
