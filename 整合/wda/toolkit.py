@@ -79,7 +79,7 @@ MAX_ROUNDS = 12
 SUBTASK_READ_ONLY_TOOLS = frozenset({
     "read_text_file", "list_dir", "find_files", "system_info", "list_processes",
     "data.csv_summary", "research.search_papers", "research.fetch_page", "knowledge.search",
-    "domain.list", "fs.read", "fs.list", "fs.find", "excel.inspect", "excel.preview",
+    "zhihu_search", "domain.list", "fs.read", "fs.list", "fs.find", "excel.inspect", "excel.preview",
 })
 
 
@@ -231,6 +231,11 @@ _LOCAL_SPECS: list[tuple[str, str, str, dict]] = [
         "research.fetch_page", "读取公开网页正文",
         "读取给定 HTTPS 公开网页的正文；禁止本机、内网和保留地址。",
         {"url": {"type": "string", "description": "不含凭据的 HTTPS 地址"}},
+    ),
+    (
+        "zhihu_search", "搜索知乎",
+        "按关键词查询知乎内容，返回标题和原文链接。适合查找案例与核验来源。",
+        {"query": {"type": "string", "description": "发送给知乎的搜索关键词"}},
     ),
     (
         "knowledge.search", "检索当前空间资料库",
@@ -704,7 +709,7 @@ def local_schemas() -> list[dict[str, Any]]:
                 "parameters": {
                     "type": "object",
                     "properties": props,
-                    "required": [k for k in props if k in ("path", "target", "pattern")],
+                    "required": ["query"] if name == "zhihu_search" else [k for k in props if k in ("path", "target", "pattern")],
                 },
             },
         })
@@ -1198,6 +1203,10 @@ def _knowledge_search(args: dict[str, Any], ctx: dict[str, Any]) -> tuple[bool, 
 
 async def _exec_local(name: str, args: dict[str, Any], *, context: dict[str, Any] | None = None) -> tuple[bool, str]:
     """跑本地工具。委派工具走内核插件，其余动作进线程池。"""
+    if name == "zhihu_search":
+        from .zhihu_search import search_zhihu_result
+
+        return await search_zhihu_result(args.get("query"))
     if name == "knowledge.search":
         try:
             return await asyncio.to_thread(_knowledge_search, dict(args or {}), dict(context or {}))
@@ -1384,6 +1393,8 @@ def _employee_tool_policy(employee_id: str) -> tuple[str, set[str] | None, set[s
         "command": {"system_info", "list_processes"},
     }
     allowed_local = groups.get(policy, groups["command"]) & all_local
+    if policy in groups:
+        allowed_local.add("zhihu_search")
     raw_mcp = employee.get("mcp_tools")
     # 数字员工默认不继承全部 MCP；只有员工配置里明确列出的全名才开放。
     # 否则「岗位过滤了本地工具」却把第三方工具全放进来，权限边界是假的。
@@ -1669,6 +1680,7 @@ _VERBS: dict[str, str] = {
     "list_processes": "看进程",
     "research.search_papers": "检索论文",
     "research.fetch_page": "读取公开网页",
+    "zhihu_search": "知乎搜索",
     "knowledge.search": "检索资料库",
     "list_windows": "看窗口",
     "focus_window": "切窗口",
@@ -1706,6 +1718,7 @@ _ARG_SHOW: dict[str, tuple[str, ...]] = {
     "open_app": ("target",),
     "research.search_papers": ("query",),
     "research.fetch_page": ("url",),
+    "zhihu_search": ("query",),
     "knowledge.search": ("query",),
     "focus_window": ("title", "window"),
     "list_controls": ("window", "title"),
