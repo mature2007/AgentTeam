@@ -14,6 +14,8 @@ from pathlib import Path
 from threading import RLock
 from typing import Any
 
+from . import jsoncache
+
 from .config import DATA_DIR
 
 DIR = DATA_DIR / "群聊"
@@ -31,10 +33,7 @@ def _path(room_id: str) -> Path:
 
 
 def _read(path: Path) -> dict[str, Any] | None:
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
+    data = jsoncache.load(path, None)
     return data if isinstance(data, dict) and data.get("id") else None
 
 
