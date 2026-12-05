@@ -8,6 +8,7 @@ from typing import Any
 from ..webapp import Response
 from .errors import BotError, refused
 from .handlers import HANDLERS  # noqa: F401  登记副作用
+from . import workflow_api
 from .runtime import runtime
 
 # 这次不开放的功能。界面上的入口也会藏起来。

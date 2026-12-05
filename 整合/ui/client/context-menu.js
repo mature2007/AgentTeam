@@ -84,7 +84,14 @@ export function ContextMenu({ menu, roster, actions, useWork, useSessions, leavi
   const deleteLabel = armedDelete
     ? t('Click again to delete')
     : (room ? t('Delete group') : t('Delete'))
-  const groups = [
+  const groups = (room ? [
+    [
+      [t('Rename group'), PencilIcon, () => actions.renameBot(room.id)],
+      [room.pinned ? t('Unpin') : t('Pin'), PinIcon, () => actions.setFlags(room.id, { pinned: !room.pinned })],
+      [t('Group settings'), GearIcon, () => actions.openSettings('groups', room.id)],
+    ],
+    [[deleteLabel, TrashIcon, () => actions.deleteRoom(room.id), true, false, true]],
+  ] : [
     [
       isTile ? null : [entry.pinned ? t('Unpin') : t('Pin'), PinIcon, () => actions.setFlags(menu.id, { pinned: !entry.pinned })],
       [t('Mark as Unread'), UnreadIcon, () => actions.markUnread(menu.id)],
@@ -113,7 +120,7 @@ export function ContextMenu({ menu, roster, actions, useWork, useSessions, leavi
       isMainBot ? null : [t('Hide from sidebar'), HideIcon, () => actions.setFlags(menu.id, { hidden: true })],
       isMainBot ? null : [deleteLabel, TrashIcon, () => (bot ? actions.deleteBot(bot.id) : actions.deleteRoom(menu.id)), true, false, true],
     ],
-  ].map(group => group.filter(Boolean)).filter(group => group.length > 0)
+  ]).map(group => group.filter(Boolean)).filter(group => group.length > 0)
   return h('div', { ref, className: 'bt-menu', role: 'menu', 'aria-label': t('{name} actions', { name: bot?.name ?? room.name }), style: place, 'data-leaving': leaving || undefined },
     groups.map((group, index) => h(Fragment, { key: index },
       index > 0 ? h('div', { className: 'bt-menu-sep', role: 'separator' }) : null,

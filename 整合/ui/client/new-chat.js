@@ -11,6 +11,7 @@ import { PasteCard, foldPastedText } from './paste-card.js'
 
 export function NewChat({ mode, sectionId = null, paneLeft, roster, actions }) {
   const [query, setQuery] = useState('')
+  const [groupName, setGroupName] = useState('')
   const [picked, setPicked] = useState([])
   const [group, setGroup] = useState(mode === 'group')
   // A new group chat picks its admin first, then the other members.
@@ -78,7 +79,7 @@ export function NewChat({ mode, sectionId = null, paneLeft, roster, actions }) {
   const makeGroup = async () => {
     if (admin === null || picked.length === 0) return
     const text = draftText().trim()
-    const room = await actions.createRoom([admin, ...picked], { admin, ...(sectionId ? { sectionId } : {}), ...(text ? {} : { greet: true }) })
+    const room = await actions.createRoom([admin, ...picked], { admin, name: groupName.trim() || '群聊', ...(sectionId ? { sectionId } : {}), ...(text ? {} : { greet: true }) })
     if (text) await actions.send(room.id, text)
     actions.openSession(room.id)
     close()
@@ -146,6 +147,7 @@ export function NewChat({ mode, sectionId = null, paneLeft, roster, actions }) {
   }
   return h('div', { className: 'bt-pane', style: { left: paneLeft } },
     h('div', { className: 'bt-newchat', role: 'dialog', 'aria-modal': true, 'aria-label': mode === 'search' ? t('Search') : t('New chat') },
+      group ? h('input', { className: 'gc-create-name', 'aria-label': '群聊名称', placeholder: '群聊名称', maxLength: 80, value: groupName, onChange: event => setGroupName(event.target.value) }) : null,
       h('div', { className: 'bt-to-wrap' },
         h('div', { className: 'bt-to' },
           h('span', { className: 'bt-to-label' }, t('To:')),

@@ -244,8 +244,15 @@ export function createTeam() {
       if (value.sessionQueues !== undefined) mergeSessionQueues(value.sessionQueues)
       if (value.browserHolds !== undefined) setChanged(browserHolds, value.browserHolds)
     },
-    onChatsRemoved: (gone) => {
+    onChatsRemoved: (gone, previous, indexed) => {
       pruneRemovedChatDrafts(gone, questionDrafts)
+      if (gone.includes(lastTeamSession)) lastTeamSession = null
+      if (gone.includes(shown.getSnapshot()) && previous.roomsById?.[shown.getSnapshot()]) {
+        const target = indexed.rooms[0] ?? indexed.byId[indexed.mainBotId] ?? indexed.bots[0]
+        if (target) show(currentPart(target))
+        else shown.set(null)
+      }
+      ui.set(state => gone.includes(state.details) ? { ...state, details: null, renaming: false, rightPanel: null } : state)
     },
     onHydrated: (indexed) => {
       if ((indexed.agents ?? []).some(agent => (agent.sessions?.length ?? 0) > 0)) {

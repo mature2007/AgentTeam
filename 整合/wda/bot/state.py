@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import time
+from threading import RLock
 from typing import Any
 
 from ..config import get_config
@@ -11,6 +14,21 @@ from ..session import get_sessions
 from ..workflows import list_workflows
 from . import presets
 from .store import read_json
+
+
+_REVISION_LOCK = RLock()
+_STATE_SIGNATURE = ""
+_STATE_REVISION = 0
+
+
+def _revision(view: dict[str, Any]) -> int:
+    global _STATE_SIGNATURE, _STATE_REVISION
+    signature = json.dumps(view, sort_keys=True, ensure_ascii=False)
+    with _REVISION_LOCK:
+        if signature != _STATE_SIGNATURE:
+            _STATE_SIGNATURE = signature
+            _STATE_REVISION = max(_STATE_REVISION + 1, time.time_ns() // 1_000_000)
+        return _STATE_REVISION
 
 
 def _blank() -> dict[str, Any]:
@@ -83,12 +101,14 @@ def build_state() -> dict[str, Any]:
             "preview": ((room.get("messages") or [None])[-1] or {}).get("text") or "",
             "ownParts": [],
         })
-    revision = 1
-    for session in sessions:
-        revision = max(revision, int(session.updated_at or 0))
+    flags = read_json("flags.json", {})
+    for entry in [*bots, *rooms]:
+        saved_flags = flags.get(entry["id"], {}) if isinstance(flags, dict) else {}
+        if isinstance(saved_flags, dict):
+            entry.update({key: value for key, value in saved_flags.items()
+                          if key in {"pinned", "hidden", "sectionId"}})
     prefs = read_json("prefs.json", {})
     view = {
-        "revision": revision,
         "mainBotId": "chief",
         "mainBotIds": ["chief"],
         "bots": bots,
@@ -118,6 +138,7 @@ def build_state() -> dict[str, Any]:
     }
     view.update(_blank())
     view["secrets"] = [item.get("name") for item in read_json("secrets.json", []) if item.get("name")]
+    view["revision"] = _revision(view)
     return view
 
 
