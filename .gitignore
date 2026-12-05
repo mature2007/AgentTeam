@@ -7,3 +7,5 @@ DS-Bot/
 文档/
 打开界面.py
 _agentteam/*.rar
+# 生成的桌面启动器：硬编码本机项目路径，不该进版本库
+/Agent Team.py
