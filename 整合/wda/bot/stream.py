@@ -53,7 +53,7 @@ def install_streams(app) -> None:
                 yield _event("error", {"code": "bot/invalid", "message": "缺少会话 id"})
                 yield _event("end", {})
                 return
-            seen = ""
+            seen = None
             while True:
                 selected = get_sessions().find(session_id)
                 if selected is None:
