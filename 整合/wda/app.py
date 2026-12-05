@@ -1538,6 +1538,16 @@ class Agent:
 
         # ---------------- 2. 控制命令
         forum_handoff = (msg.raw or {}).get("via") == "forum_handoff" and not employee_id
+        if msg.channel == "local" and not employee_id and not forum_handoff:
+            search = re.fullmatch(r"知乎搜索\s*[:：]\s*(.*)", text, re.DOTALL)
+            if search:
+                from .zhihu_search import search_zhihu
+
+                reply = await search_zhihu(search.group(1).strip())
+                await self._reply(msg, reply)
+                st.add_assistant(reply)
+                return
+
         # 仅服务端提交的决议走主管路径，不让引用的讨论原文触发普通意图路由。
         decision = (RouteDecision(Mode.CHAT, 1.0, "聊天室已确认决议", team_workflow=True)
                     if forum_handoff else await route(text, list(st.history)))
