@@ -62,7 +62,7 @@ def get_room(room_id: str) -> dict[str, Any] | None:
     return _read(_path(room_id))
 
 
-def create_room(name: str, members: list[str] | None = None) -> dict[str, Any]:
+def create_room(name: str, members: list[str] | None = None, *, room_id: str = "") -> dict[str, Any]:
     title = str(name or "").strip()[:80] or "群聊"
     people = []
     for item in members or []:
@@ -73,7 +73,7 @@ def create_room(name: str, members: list[str] | None = None) -> dict[str, Any]:
         people.insert(0, "chief")
     now = time.time()
     room = {
-        "id": _room_id(),
+        "id": _room_id(room_id),
         "name": title,
         "members": people[:24],
         "session_key": "",
@@ -83,6 +83,8 @@ def create_room(name: str, members: list[str] | None = None) -> dict[str, Any]:
         "updated_at": now,
     }
     with _LOCK:
+        if room_id and (existing := get_room(room_id)):
+            return existing
         return _write(room)
 
 

@@ -10,6 +10,7 @@ from typing import Any
 from ..config import get_config
 from ..device_skills import employee_snapshot
 from ..groups import list_rooms
+from ..overseas.defaults import ROOM_SESSION_KEY, ensure_default_team
 from ..session import get_sessions
 from ..workflows import list_workflows
 from . import presets
@@ -79,6 +80,7 @@ def _bot_models() -> dict[str, str]:
 
 
 def build_state() -> dict[str, Any]:
+    ensure_default_team()
     cfg = get_config()
     employees = employee_snapshot()
     sessions = get_sessions().list_for("me", include_archived=True)
@@ -142,7 +144,7 @@ def build_state() -> dict[str, Any]:
 
 
 def _chief(sessions, cfg, default_ref: str, picked: dict[str, str]) -> dict[str, Any]:
-    active = next((item for item in sessions if not item.employee_id), None)
+    active = next((item for item in sessions if not item.employee_id and item.key != ROOM_SESSION_KEY), None)
     if active is None:
         active = get_sessions().create("me", title="Chief")
         sessions.append(active)

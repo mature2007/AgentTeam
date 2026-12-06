@@ -587,7 +587,21 @@ def room_chat(payload: dict) -> dict:
     room = get_room(str(_body(payload).get("roomId") or _body(payload).get("id") or ""))
     if room is None:
         return {"messages": []}
-    return {"messages": room.get("messages") or [], "room": room}
+    result = {"messages": room.get("messages") or [], "room": room}
+    from ..overseas.defaults import ROOM_ID
+
+    if room["id"] == ROOM_ID:
+        session = get_sessions().find(room.get("session_key") or ROOM_ID)
+        if session:
+            result["items"] = [
+                {"id": index, "sessionId": session.key,
+                 "kind": "bot" if row.get("role") == "assistant" else "user",
+                 "botId": "chief", "name": "Chief" if row.get("role") == "assistant" else "我",
+                 "text": row.get("content", ""), "time": int(session.created_at * 1000)}
+                for index, row in enumerate(session.history)
+                if row.get("role") in {"assistant", "user"}
+            ]
+    return result
 
 
 @endpoint("room-progress")
