@@ -28,6 +28,8 @@ def test_overseas_config_and_confirmation_survive_upgrade():
     assert "en" in config.overseas.markets
     assert config.volcengine.api_key_env == "VOLCENGINE_ARK_API_KEY"
     assert config.platforms.youtube.token_env == "YOUTUBE_REFRESH_TOKEN"
+    assert config.postiz.api_key_env == "POSTIZ_API_KEY"
+    assert config.postiz.integration_id_envs["youtube"] == "POSTIZ_YOUTUBE_INTEGRATION_ID"
     for mode in ("full", "smart", "strict"):
         config.security.mode = mode
         with patch("wda.security.get_config", return_value=config):

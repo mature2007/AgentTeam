@@ -1,85 +1,41 @@
-"""四个平台共用的凭证检查和真实请求。缺凭证时不编造成功。"""
+"""旧发布传输接口的兼容层。
+
+历史实现把本地路径作为 JSON 直接发给各平台，平台并不会据此上传文件。
+新代码统一走 Postiz；保留这几个函数只为避免第三方扩展导入失败。
+"""
 
 from __future__ import annotations
 
-import os
-import time
+from typing import Any
+
+from .postiz import PostizClient, publish_result
+
+_client: PostizClient | None = None
+
+
+def _default_client() -> PostizClient:
+    global _client
+    if _client is None:
+        _client = PostizClient.from_config()
+    return _client
 
 
 def credential(platform: str) -> str:
-    try:
-        from ..config import get_config
+    """兼容旧探测函数；只回答 Postiz 是否已配置，不返回真实密钥。"""
 
-        block = getattr(get_config().platforms, platform)
-        names = (block.client_id_env, block.client_secret_env, block.token_env)
-    except Exception:  # noqa: BLE001
-        return ""
-    if not all(names):
-        return ""
-    values = [os.environ.get(name, "").strip() for name in names]
-    if not all(values):
-        return ""
-    return values[2]
+    del platform
+    return "configured" if _default_client().api_key else ""
 
 
-def publish_json(platform: str, url: str, payload: dict) -> dict:
-    token = credential(platform)
-    if not token:
-        return {"status": "失败", "error": "凭证不可用", "external_id": ""}
-    import httpx
+def publish_json(platform: str, url: str, payload: dict) -> dict[str, Any]:
+    """兼容旧签名；``url`` 已废弃，发布由 Postiz 选择真实平台接口。"""
 
-    try:
-        response = httpx.post(
-            url,
-            headers={"Authorization": f"Bearer {token}"},
-            json=payload,
-            timeout=45,
-        )
-    except Exception as exc:  # noqa: BLE001
-        return {"status": "失败", "error": type(exc).__name__, "external_id": ""}
-    if response.status_code >= 400:
-        return {"status": "失败", "error": f"HTTP {response.status_code}", "external_id": ""}
-    try:
-        body = response.json()
-    except Exception:  # noqa: BLE001
-        return {"status": "失败", "error": "返回无法解析", "external_id": ""}
-    external = ""
-    if isinstance(body, dict):
-        external = str(body.get("id") or "")
-        data = body.get("data")
-        if not external and isinstance(data, dict):
-            external = str(data.get("id") or data.get("publish_id") or "")
-    if not external:
-        return {"status": "失败", "error": "发布响应没有编号", "external_id": ""}
-    return {
-        "status": "已发出",
-        "error": "",
-        "external_id": external,
-        "published_at": time.time(),
-    }
+    del url
+    return publish_result(_default_client(), platform, payload)
 
 
-def pull_json(platform: str, url: str, external_id: str) -> dict:
-    token = credential(platform)
-    if not token or not external_id:
-        return {"ok": False, "error": "凭证不可用"}
-    import httpx
+def pull_json(platform: str, url: str, external_id: str) -> dict[str, Any]:
+    """兼容旧签名；返回 Postiz 归一化后的单帖指标。"""
 
-    try:
-        response = httpx.get(
-            url,
-            headers={"Authorization": f"Bearer {token}"},
-            params={"id": external_id},
-            timeout=30,
-        )
-    except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "error": type(exc).__name__}
-    if response.status_code >= 400:
-        return {"ok": False, "error": f"HTTP {response.status_code}"}
-    try:
-        body = response.json()
-    except Exception:  # noqa: BLE001
-        return {"ok": False, "error": "返回无法解析"}
-    if not isinstance(body, dict):
-        return {"ok": False, "error": "返回无法解析"}
-    return {"ok": True, "raw": body}
+    del platform, url
+    return _default_client().pull_metrics(external_id)

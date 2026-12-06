@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "build": "node ./node_modules/vite/bin/vite.js build"
+    "build": "node ./node_modules/vite/bin/vite.js build",
+    "test:tour": "node --test ./tests/settings-tour.test.mjs"
   },
   "dependencies": {
     "@deepseek-ai/dsh-client-ui-primitives": "0.2.2-rc.5",

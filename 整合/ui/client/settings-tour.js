@@ -9,7 +9,9 @@ import { isImeComposing } from './enter-key.js'
 import { t } from './i18n.js'
 import { ownedPopups } from './popup-ownership.js'
 
-export const TOUR_SEEN_KEY = 'ds-bot:settings-tour-v1'
+// Bump the key whenever the first-run walkthrough changes materially so people who
+// completed an obsolete guide see the corrected one once.
+export const TOUR_SEEN_KEY = 'ds-bot:settings-tour-v2'
 
 export function canAutoStartTour() {
   if (typeof window === 'undefined') return false
@@ -50,15 +52,6 @@ const SECTION_TOURS = {
     { target: 'bm-list', title: 'Select Bots', cue: 'Check the Bots whose model you want to switch together.' },
     { target: 'bm-bar', title: 'Choose a model', cue: 'Click "Select all" or pick a model here to apply it in one click.' },
   ],
-  'local-agents': [
-    { target: 'la-detected', title: 'Detected agents', cue: 'Click "Refresh" to scan local CLIs, or "Sign in" to copy the login command.' },
-    { target: 'la-add', title: 'Custom agents', cue: 'Click "+ Add agent" to register an ACP-compatible command.' },
-  ],
-  'deepseek-services': [
-    { target: 'svc-key', title: 'DeepSeek API', cue: 'Confirm the API key is ready, or click "Manage models" to set it up.' },
-    { target: 'svc-ocr', title: 'Image and document reading', cue: 'Turn on this switch to read images and documents with DeepSeek.' },
-    { target: 'svc-tts', title: 'Text to speech', cue: 'Switch to DeepSeek here for voice replies, or enable dictation below.' },
-  ],
   bots: [
     { target: 'main-bot', title: 'Main Bot', cue: 'Pick your primary Main Bot from this dropdown.' },
     { target: 'new-bot', title: 'New Bot', cue: 'Click "+ New Bot" to create a new team member.' },
@@ -84,29 +77,14 @@ const SECTION_TOURS = {
     { target: 'conn-search', title: 'Search connectors', cue: 'Search an app here, or click "+ Custom" to add your own MCP server.' },
     { target: 'conn-grid', title: 'Connectors', cue: 'Click "Connect" on any card to sign in or paste credentials.' },
   ],
-  im: [
-    { target: 'im-platforms', title: 'Add an IM bot', cue: 'Click a platform below and follow its steps to bind a Bot.' },
-  ],
-  phone: [
-    { target: 'phone-pair', title: 'Pair a phone', cue: 'Click "Turn on & pair" to show a one-time QR code, then scan it on your phone.' },
-    { target: 'phone-server', title: 'Server', cue: 'Click "Edit" here only if you host your own relay server.' },
-  ],
   api: [
     { target: 'api-switch', title: 'Enable local API server', cue: 'Turn on this switch so other local agents can reach your Bots.' },
     { target: 'api-add', title: 'Access tokens', cue: 'Click "New token", then choose the allowed targets and scopes before creating it.' },
-  ],
-  computer: [
-    { target: 'comp-switch', title: 'Computer use', cue: 'Turn on this switch and grant system permissions when prompted.' },
-    { target: 'comp-bots', title: 'Bots', cue: 'Pick how each Bot may control the computer from its dropdown.' },
-  ],
-  browser: [
-    { target: 'browser-allow', title: 'Allowed actions', cue: 'Click "+ Allow action" to pre-approve posting, uploads, downloads, or deletes.' },
   ],
   capabilities: [
     { target: 'cap-add', title: 'Shared capabilities', cue: 'Click "+ Add capability" to add a shared MCP server, skill, or pack.' },
   ],
   secrets: [
-    { target: 'secret-encrypt', title: 'Encryption at rest', cue: 'Click here to protect saved keys on disk with a passphrase.' },
     { target: 'secret-add', title: 'Secrets', cue: 'Click "+ Add a key" to save a key and choose which Bots can use it.' },
   ],
   usage: [
@@ -119,13 +97,23 @@ export const hasSectionTour = page => Object.hasOwn(SECTION_TOURS, page)
 export function stepsForTour(mode, { hasProviders = true } = {}) {
   if (mode === 'full') {
     return [
-      { page: 'overview', target: 'search', title: 'Search settings', cue: 'Click here to search any setting, Bot, or model.' },
       hasProviders
-        ? { page: 'models', target: 'provider-list', title: 'Models', cue: 'Click a provider to enter your API key, or click "+ Add a provider".' }
-        : { page: 'bot-models', target: 'bm-bar', title: 'Bot models', cue: 'Select Bots below and pick a model here to switch them together.' },
-      { page: 'bots', target: 'new-bot', title: 'Team', cue: 'Click "+ New Bot" to add a member, or click any Bot row to edit it.' },
-      { page: 'phone', target: 'phone-pair', title: 'Connect', cue: 'Click "Turn on & pair" to show a one-time QR code, then scan it on your phone.' },
-      { page: 'appearance', target: 'theme-grid', title: 'Appearance', cue: 'Pick a theme, accent color, and layout here. Replay this guide anytime in About AgentTeam.' },
+        ? { page: 'models', target: 'provider-list', title: 'Set up a model', cue: 'Add a provider and API key first so your Bots can run real tasks.' }
+        : { page: 'bot-models', target: 'bm-bar', title: 'Choose Bot models', cue: 'Choose the model each Bot should use before starting a task.' },
+      { page: 'bots', target: 'new-bot', title: 'Create a digital employee', cue: 'Create a Bot, then set its role, model, workspace, and permission level.' },
+      { page: 'groups', target: 'new-group', title: 'Start a group chat', cue: 'After you have at least two Bots, create a group chat and choose its members, administrator, and shared folder.' },
+      {
+        page: 'schedules',
+        target: 'new-task',
+        title: 'Automate recurring work',
+        cue: 'Create a one-time or recurring task, then choose its Bot, time, and prompt.',
+        fallback: {
+          target: 'open-plugins',
+          title: 'Turn on scheduled tasks',
+          cue: 'Turn on scheduled tasks before creating one-time or recurring work.',
+        },
+      },
+      { page: 'connectors', target: 'conn-search', title: 'Connect tools and services', cue: 'Connect GitHub or a mailbox, or add a custom MCP server to give Bots more tools. Replay this guide anytime in About AgentTeam.' },
     ]
   }
   return SECTION_TOURS[mode] ?? []
