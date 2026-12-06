@@ -1050,6 +1050,24 @@ class PlatformsConfig(ConfigModel):
         "X_CLIENT_ID", "X_CLIENT_SECRET", "X_ACCESS_TOKEN", 280))
 
 
+class PostizConfig(ConfigModel):
+    """多平台发布后端。密钥和账号选择只读取环境变量。"""
+
+    enabled: bool = True
+    base_url: str = "https://api.postiz.com"
+    api_key_env: str = "POSTIZ_API_KEY"
+    integration_id_envs: dict[str, str] = Field(default_factory=lambda: {
+        "youtube": "POSTIZ_YOUTUBE_INTEGRATION_ID",
+        "tiktok": "POSTIZ_TIKTOK_INTEGRATION_ID",
+        "instagram": "POSTIZ_INSTAGRAM_INTEGRATION_ID",
+        "x": "POSTIZ_X_INTEGRATION_ID",
+    })
+    youtube_visibility: Literal["public", "unlisted", "private"] = "public"
+    tiktok_posting_method: Literal["DIRECT_POST", "UPLOAD"] = "DIRECT_POST"
+    tiktok_privacy_level: str = "PUBLIC_TO_EVERYONE"
+    timeout_sec: int = Field(default=300, ge=10, le=3600)
+
+
 class AppConfig(ConfigModel):
     identity: IdentityConfig = Field(default_factory=IdentityConfig)
     coding: CodingConfig = Field(default_factory=CodingConfig)
@@ -1080,6 +1098,7 @@ class AppConfig(ConfigModel):
     overseas: OverseasConfig = Field(default_factory=OverseasConfig)
     volcengine: VolcengineConfig = Field(default_factory=VolcengineConfig)
     platforms: PlatformsConfig = Field(default_factory=PlatformsConfig)
+    postiz: PostizConfig = Field(default_factory=PostizConfig)
     #: 是否把每条消息的耗时写日志（用于验证 3s 首响指标）
     trace_latency: bool = True
 

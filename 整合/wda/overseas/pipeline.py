@@ -50,8 +50,16 @@ def default_publishers() -> dict[str, Any]:
     from ..plugins.tiktok import TikTokPlugin
     from ..plugins.x import XPlugin
     from ..plugins.youtube import YouTubePlugin
+    from .postiz import PostizClient
 
-    plugins = (YouTubePlugin(), TikTokPlugin(), InstagramPlugin(), XPlugin())
+    # 四个平台共享客户端和上传缓存：同一成片只传给 Postiz 一次。
+    client = PostizClient.from_config()
+    plugins = (
+        YouTubePlugin(client),
+        TikTokPlugin(client),
+        InstagramPlugin(client),
+        XPlugin(client),
+    )
     return {plugin.name: plugin for plugin in plugins}
 
 
@@ -242,6 +250,8 @@ class Pipeline:
             delivery["error"] = result.get("error") or ""
             delivery["external_id"] = result.get("external_id") or ""
             delivery["published_at"] = result.get("published_at")
+            delivery["provider"] = result.get("provider") or ""
+            delivery["integration_id"] = result.get("integration_id") or ""
             if result["status"] == "已发出":
                 published = True
         failed = [item for item in cut["deliveries"] if item["status"] == "失败"]
@@ -387,9 +397,14 @@ def _deliveries(market: str, container: str, text: str, card: dict, adapted: dic
                 "caption": adapted["x_text"],
                 "image_paths": assets,
                 "alt_texts": [card_item["alt"] for card_item in adapted["cards"]],
+                "made_with_ai": True,
             }
         elif container == "image" and platform == "x":
-            pack = {"text": adapted["x_text"], "image_paths": assets}
+            pack = {
+                "text": adapted["x_text"],
+                "image_paths": assets,
+                "made_with_ai": True,
+            }
         elif container == "video" and platform == "youtube":
             pack = {
                 "title": hook[:100],
@@ -397,13 +412,23 @@ def _deliveries(market: str, container: str, text: str, card: dict, adapted: dic
                 "tags": [card.get("language") or ""],
                 "thumbnail_path": "",
                 "video_path": video,
+                "made_with_ai": True,
             }
         elif container == "video" and platform == "tiktok":
-            pack = {"caption": hook, "hashtags": [card.get("language") or ""], "video_path": video}
+            pack = {
+                "caption": hook,
+                "hashtags": [card.get("language") or ""],
+                "video_path": video,
+                "made_with_ai": True,
+            }
         elif container == "video" and platform == "instagram":
-            pack = {"caption": hook, "video_path": video}
+            pack = {"caption": hook, "video_path": video, "made_with_ai": True}
         elif container == "video" and platform == "x":
-            pack = {"text": adapted["x_text"], "video_path": video}
+            pack = {
+                "text": adapted["x_text"],
+                "video_path": video,
+                "made_with_ai": True,
+            }
         else:
             pack = {}
         note = "无单独封面" if platform == "youtube" and container == "video" and not pack.get("thumbnail_path") else ""
@@ -417,6 +442,8 @@ def _deliveries(market: str, container: str, text: str, card: dict, adapted: dic
             "error": "",
             "external_id": "",
             "published_at": None,
+            "provider": "",
+            "integration_id": "",
             "note": note,
         })
     return rows
