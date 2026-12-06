@@ -1,0 +1,46 @@
+# Agent Team · macOS 运行依赖
+#
+# 装法：
+#   python3 装环境.py
+# 或手动：
+#   python3 -m venv .venv
+#   ./.venv/bin/pip install -r requirements.txt
+#
+# 这份清单只保留 macOS 能用的部分：
+#   · 去掉了 pywin32 / uiautomation / wxauto / itchat；
+#   · pywebview 走 Cocoa/WebKit，不依赖 WebView2；
+#   · pyautogui 在 macOS 上需要「辅助功能」与「屏幕录制」权限。
+
+PyYAML>=6.0
+pydantic>=2.0
+httpx>=0.27
+websockets>=13.0
+uvicorn>=0.32
+psutil>=5.9
+cryptography>=42.0
+
+openpyxl>=3.1
+python-pptx>=1.0
+python-docx>=1.0
+
+Pillow>=10.0
+mss>=9.0
+pyautogui>=0.9
+
+# Cocoa 窗口 + 菜单栏 + 桌面窗口枚举
+pywebview[cocoa]>=6.0
+pyobjc-core>=10.0
+pyobjc-framework-Cocoa>=10.0
+pyobjc-framework-WebKit>=10.0
+pyobjc-framework-Quartz>=10.0
+
+mcp>=1.0
+
+# 可选：大表处理。不装会走纯 Python 解析，速度慢一些。
+pandas>=2.2
+
+# 可选：微信二维码
+qrcode>=7.4
+
+# 可选：只有运行 脚本/构建Mac版.py 打 .app 时才需要
+pyinstaller>=6.0

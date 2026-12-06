@@ -1,0 +1,32 @@
+<!-- macOS 下载卡片：可直接粘进官网的 .download-list 容器。 -->
+<article class="download-card" id="macos-card">
+  <div class="download-card-head">
+    <span class="download-platform">macOS</span>
+    <span class="download-stage">Apple Silicon · 调优阶段</span>
+  </div>
+  <h3>Agent Team for macOS</h3>
+  <p class="download-desc">
+    支持 macOS 12 以上，M1–M4 原生优先。当前处于调优阶段，性能可能低于 Windows 版，
+    兼容性也可能出问题；遇到问题请附日志反馈。
+  </p>
+  <ul class="download-meta">
+    <li>架构：arm64 原生；Intel 需 Rosetta，不保证性能</li>
+    <li>安装：源码运行或自行构建 .app</li>
+    <li>数据目录：~/Library/Application Support/AgentTeam</li>
+  </ul>
+  <div class="download-actions">
+    <a class="btn primary" id="macos-download"
+       href="downloads/AgentTeam-0.7.3-macOS-arm64.dmg"
+       download>下载 macOS 版</a>
+    <a class="btn" href="/部署/macOS-部署.html">macOS 部署教程</a>
+  </div>
+  <code class="download-sha" id="macos-sha">SHA-256：待发布时替换为真实值</code>
+</article>
+
+<!-- release.json 中对应增加：
+"macos": {
+  "archive": "AgentTeam-0.7.3-macOS-arm64.dmg",
+  "bytes": 0,
+  "sha256": "发布时替换为真实 SHA-256"
+}
+-->

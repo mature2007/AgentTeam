@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------- 主题 */
+
+/* 浅色（默认）：蓝白工具风，与 Agent 模式同一套主色 */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --paper: #fbfbfd;
+  --sidebar: #f7f8fa;
+  --panel: #ffffff;
+  --hover: #f1f3f5;
+  --active: #ebeef2;
+  --ink: #1f2328;
+  --ink-2: #5f6368;
+  --ink-3: #9aa0a6;
+  --line: #e8eaee;
+  --line-strong: #dcdfe5;
+  --accent: #4d6bfe;
+  --accent-strong: #3f58d6;
+  --accent-soft: #e9edff;
+  --bubble: #edf3fe;
+  --code: #f6f8fa;
+  --ok: #0f7b4d;
+  --ok-soft: #eaf6ef;
+  --ok-line: #c8e6d4;
+  --danger: #d93025;
+  --danger-soft: #fdf2f1;
+  --danger-line: #f3c7c3;
+  --warn: #b08a1e;
+  --scrollbar: #d8dbe0;
+  --scrollbar-hover: #c6c9cf;
+  --radius-card: 8px;
+}
+
+/* 深色：Cursor / VS Code 风（强调色同样用蓝） */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #151517;
+  --sidebar: #1b1b1c;
+  --panel: #232429;
+  --hover: #2a2d2e;
+  --active: #37373d;
+  --ink: #cccccc;
+  --ink-2: #9d9d9d;
+  --ink-3: #6e6e6e;
+  --line: #3c3c3c;
+  --line-strong: #4a4a4a;
+  --accent: #6a8bff;
+  --accent-strong: #4d6bfe;
+  --accent-soft: #202a44;
+  --bubble: #26282e;
+  --code: #2d2d30;
+  --ok: #89d185;
+  --ok-soft: #1e3a1e;
+  --ok-line: #2d5a2d;
+  --danger: #f14c4c;
+  --danger-soft: #3a1e1e;
+  --danger-line: #5a2d2d;
+  --warn: #cca700;
+  --scrollbar: #424242;
+  --scrollbar-hover: #4f4f4f;
+  --radius-card: 8px;
+}
+
+/* 个性化强调色 */
+[data-accent="blue"] {
+  --accent: #3b6fd4;
+  --accent-strong: #2f5cb5;
+  --accent-soft: #e4ecfb;
+}
+[data-theme="dark"][data-accent="blue"] {
+  --accent: #4daafc;
+  --accent-strong: #3b95e8;
+  --accent-soft: #22334a;
+}
+[data-accent="green"] {
+  --accent: #4c7a3d;
+  --accent-strong: #3d6531;
+  --accent-soft: #e8f2e2;
+}
+[data-theme="dark"][data-accent="green"] {
+  --accent: #89d185;
+  --accent-strong: #6fbf6a;
+  --accent-soft: #1e3a1e;
+}
+[data-accent="purple"] {
+  --accent: #7a4a8a;
+  --accent-strong: #653c73;
+  --accent-soft: #f0e8f2;
+}
+[data-theme="dark"][data-accent="purple"] {
+  --accent: #c586c0;
+  --accent-strong: #b072ab;
+  --accent-soft: #332a3a;
+}
+
+/* ---------------------------------------------------------------- 基础 */
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  font-size: 13.5px;
+  line-height: 1.5;
+  font-feature-settings: "cv05" 1, "cv08" 1, "ss03" 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 输入框 / 按钮的焦点圈：Linear 式细环，不用浏览器默认粗线 */
+textarea:focus-visible,
+input:focus-visible {
+  outline: none;
+}
+
+/* 流式光标 */
+@keyframes caret-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.streaming-caret::after {
+  content: "▍";
+  margin-left: 2px;
+  animation: caret-blink 1s step-end infinite;
+  color: var(--accent);
+}
+
+/* 思考点 */
+@keyframes pulse-dot {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+.thinking-dot {
+  animation: pulse-dot 1.2s infinite;
+}
+.thinking-dot:nth-child(2) { animation-delay: 0.15s; }
+.thinking-dot:nth-child(3) { animation-delay: 0.3s; }

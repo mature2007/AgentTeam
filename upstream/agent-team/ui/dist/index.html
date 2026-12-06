@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https: http://127.0.0.1:* http://localhost:*; frame-src 'self' blob:; connect-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AgentTeam</title>
+<link rel="icon" type="image/png" href="./assets/team-logo-DBItrVww.png">
+
+  <script type="module" crossorigin src="./assets/index-CsT7V05B.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-XKyaHtl9.js">
+  <link rel="modulepreload" crossorigin href="./assets/vendor-react-CuHJ8ARq.js">
+  <link rel="modulepreload" crossorigin href="./assets/ds-bot-core-DZQJGE79.js">
+  <link rel="modulepreload" crossorigin href="./assets/retryable-lazy-REPU41YA.js">
+  <link rel="modulepreload" crossorigin href="./assets/vendor-markdown-CgmHzt4P.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-render-C7m5MF9I.js">
+  <link rel="modulepreload" crossorigin href="./assets/image-cache-CF5NKwkE.js">
+  <link rel="modulepreload" crossorigin href="./assets/primitives-BsMI9BFQ.js">
+  <link rel="modulepreload" crossorigin href="./assets/card-hold-AJaw1BAC.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-TVy3CyKC.css">
+  <style>
+    /* 输入框两行布局：上输入、下工具条，和基础聊天对齐 */
+    .dsb-chat [data-bt-composer]{
+      display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 8px!important;
+      padding:10px 12px 8px!important;border-radius:16px!important;
+      background:var(--dsb-dsh-composer,#fff)!important;
+      border:1px solid var(--bt-line,rgba(0,0,0,.12))!important;
+      box-shadow:0 2px 12px rgba(15,17,21,.06)!important;
+    }
+    .dsb-chat [data-bt-composer] .dsb-composer-input{
+      order:-1;flex:1 1 100%!important;width:100%!important;
+      padding:2px 4px 10px!important;box-sizing:border-box;
+      border-bottom:1px dashed var(--bt-line-2,rgba(0,0,0,.15));
+    }
+    .dsb-chat [data-bt-composer] .dsb-composer-tools{order:1!important;align-self:center!important}
+    .dsb-chat [data-bt-composer] .dsb-composer-trailing{order:2!important;margin-left:auto!important;align-self:center!important}
+    .dsb-chat [data-bt-composer] .bt-plus{width:30px;height:30px;border-radius:50%}
+    /* 用户消息气泡：白底（原先是黑底） */
+    body:not([data-ds-dark-theme]) .dsb-chat .bt-umsg .bt-ubody{
+      background:#fff!important;color:var(--bt-ink,#1f2328)!important;
+      border:1px solid var(--bt-line,rgba(0,0,0,.1));
+      box-shadow:0 1px 2px rgba(15,17,21,.04);
+    }
+    /* 输入框底部：本地 / 工作区 / 上下文占用 */
+    .q-statusbar{
+      display:flex;align-items:center;gap:12px;width:100%;max-width:min(992px,100%);align-self:center;
+      padding:2px 6px 0;font:11px/1.5 -apple-system,'Segoe UI','Microsoft YaHei',sans-serif;
+      color:var(--bt-ink-3,#8a8f98);
+    }
+    .q-statusbar .q-local::before{content:'🖥';margin-right:4px}
+    .q-statusbar .q-space{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .q-statusbar .q-usage{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+    .q-statusbar .q-usage i{
+      display:block;width:64px;height:6px;border-radius:999px;overflow:hidden;position:relative;
+      background:var(--bt-line,rgba(0,0,0,.12));
+    }
+    .q-statusbar .q-usage i::after{
+      content:'';display:block;height:100%;width:var(--p,0%);background:var(--bt-accent,#4d6bfe);
+      border-radius:999px;transition:width .3s ease;
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<a href="/classic/" title="切换到基础聊天" style="position:fixed;left:300px;top:11px;z-index:2147483647;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.12);color:#3c4043;font:12px/1.2 -apple-system,Segoe UI,Microsoft YaHei,sans-serif;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.08)">基础聊天</a>
+<script src="./assets/agentteam-status.js"></script></body>
+</html>

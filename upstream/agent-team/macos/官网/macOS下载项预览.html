@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Team macOS 下载项预览</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 20px; background: #f4f6f8; color: #263544;
+         font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  .lead { color: #5d6f7f; font-size: 14px; margin: 0 0 24px; }
+  .download-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .download-card { background: #fff; border: 1px solid #dbe3ea; border-radius: 12px;
+                   padding: 18px; box-shadow: 0 8px 24px #1c29450f; }
+  .download-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .download-platform { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #3d5a70; }
+  .download-stage { font-size: 11px; padding: 3px 7px; border-radius: 6px;
+                    background: #fbeee7; color: #9a4b2e; }
+  .download-card h3 { margin: 10px 0 6px; font-size: 17px; }
+  .download-desc { margin: 0 0 12px; color: #5d6f7f; font-size: 13px; line-height: 1.7; }
+  .download-meta { margin: 0 0 14px; padding-left: 18px; color: #5d6f7f; font-size: 12px; line-height: 1.8; }
+  .download-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px;
+         border: 1px solid #cfd9e2; border-radius: 7px; color: #2e465c; text-decoration: none;
+         font-size: 12px; background: #fff; }
+  .btn.primary { background: #2e465c; border-color: #2e465c; color: #fff; }
+  .download-sha { display: block; margin-top: 12px; color: #7b8b99; font-size: 10px;
+                  word-break: break-all; }
+  @media (max-width: 680px) { .download-list { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>官网下载区 · macOS 卡片预览</h1>
+  <p class="lead">这是给官网部署人员看的局部预览；正式页面请把卡片片段粘进现有 .download-list。</p>
+  <section class="download-list">
+    <article class="download-card" id="macos-card">
+      <div class="download-card-head">
+        <span class="download-platform">macOS</span>
+        <span class="download-stage">Apple Silicon · 调优阶段</span>
+      </div>
+      <h3>Agent Team for macOS</h3>
+      <p class="download-desc">
+        支持 macOS 12 以上，M1–M4 原生优先。当前处于调优阶段，性能可能低于 Windows 版，
+        兼容性也可能出问题；遇到问题请附日志反馈。
+      </p>
+      <ul class="download-meta">
+        <li>架构：arm64 原生；Intel 需 Rosetta，不保证性能</li>
+        <li>安装：源码运行或自行构建 .app</li>
+        <li>数据目录：~/Library/Application Support/AgentTeam</li>
+      </ul>
+      <div class="download-actions">
+        <a class="btn primary" id="macos-download" href="#" onclick="return false;">下载 macOS 版</a>
+        <a class="btn" href="../部署/macOS-部署.md">macOS 部署教程</a>
+      </div>
+      <code class="download-sha" id="macos-sha">SHA-256：待发布时替换为真实值</code>
+    </article>
+  </section>
+</div>
+</body>
+</html>
