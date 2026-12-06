@@ -1018,18 +1018,23 @@ class Agent:
             task = asyncio.create_task(self._process_message(msg))
             self._task_sessions[task] = msg.session_key
 
-    async def _zhihu_command(self, text: str) -> str | None:
+    async def _zhihu_command(self, text: str, *, employee_id: str = "") -> str | None:
         """处理「知乎搜索 / 知乎热榜 / 知乎直答」三条命令。
 
         返回 None 表示不是知乎命令，交给后面的正常路由。
         走官方 zhihu-cli（核心模块），CLI 不可用时搜索回退到原来的 HTTP 实现 ——
         换实现不能让用户从「有结果」变成「一句话都答不上」。
+
+        员工也能用，但要先过岗位工具权限：岗位没开 zhihu_search 就如实拒绝，
+        而不是绕过白名单直接查。
         """
         from . import zhihu_cli
 
         search = re.fullmatch(r"知乎搜索\s*[:：]\s*(.*)", text, re.DOTALL)
         if search:
             query = search.group(1).strip()
+            if employee_id and not await self._zhihu_allowed(employee_id):
+                return "当前岗位未开放知乎搜索。"
             if zhihu_cli.available():
                 try:
                     return await asyncio.to_thread(zhihu_cli.search, query)
@@ -1042,6 +1047,8 @@ class Agent:
 
         hot = re.fullmatch(r"知乎热榜", text.strip())
         if hot:
+            if employee_id and not await self._zhihu_allowed(employee_id):
+                return "当前岗位未开放知乎搜索。"
             if not zhihu_cli.available():
                 return zhihu_cli.install_hint()
             try:
@@ -1052,6 +1059,9 @@ class Agent:
         answer = re.fullmatch(r"知乎直答\s*[:：]\s*(.*)", text, re.DOTALL)
         if answer:
             query = answer.group(1).strip()
+            # 直答会消耗额度，员工侧默认不给；只有主管本人才走这条。
+            if employee_id:
+                return "知乎直答只在主管对话里可用（它会消耗开放平台额度）。"
             if not zhihu_cli.available():
                 return zhihu_cli.install_hint()
             try:
@@ -1060,6 +1070,24 @@ class Agent:
                 return self._zhihu_error(exc)
 
         return None
+
+    @staticmethod
+    async def _zhihu_allowed(employee_id: str) -> bool:
+        """该岗位是否被允许用知乎搜索。工具表里没有就当作不允许。"""
+        # 主管不是员工档案里的一条记录（``employee_context('chief')`` 查不到），
+        # 走的是「普通对话」这一路，本来就该有全部工具。
+        if not employee_id or employee_id == "chief":
+            return True
+        try:
+            from .toolkit import build_toolbox
+
+            box = await build_toolbox(
+                employee_id=employee_id, want_mcp=False, allowlist={"zhihu_search"}
+            )
+            return bool(box.allows("zhihu_search"))
+        except Exception as exc:  # noqa: BLE001
+            log.warning("检查知乎工具权限失败（按不允许处理）：%s", exc)
+            return False
 
     @staticmethod
     def _zhihu_error(exc) -> str:
@@ -1591,8 +1619,10 @@ class Agent:
 
         # ---------------- 2. 控制命令
         forum_handoff = (msg.raw or {}).get("via") == "forum_handoff" and not employee_id
-        if msg.channel == "local" and not employee_id and not forum_handoff:
-            reply = await self._zhihu_command(text)
+        # 知乎命令对主管和员工都开放，但员工要先过岗位工具权限 ——
+        # 否则「岗位过滤了工具」却让聊天命令绕过，权限边界是假的。
+        if msg.channel == "local" and not forum_handoff:
+            reply = await self._zhihu_command(text, employee_id=employee_id)
             if reply is not None:
                 await self._reply(msg, reply)
                 st.add_assistant(reply)

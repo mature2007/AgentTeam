@@ -82,7 +82,6 @@ def build_state() -> dict[str, Any]:
     cfg = get_config()
     employees = employee_snapshot()
     sessions = get_sessions().list_for("me", include_archived=True)
-    saved = read_json("bot-sessions.json", {})
     picked = _bot_models()
     chosen_presets = presets.bot_presets()
     default_ref = _default_ref(cfg)
@@ -90,7 +89,7 @@ def build_state() -> dict[str, Any]:
     for item in employees.get("items") or []:
         if item.get("enabled") is False:
             continue
-        bots.append(_employee_bot(item, sessions, saved, default_ref, picked, chosen_presets))
+        bots.append(_employee_bot(item, sessions, default_ref, picked, chosen_presets))
     rooms = []
     for room in list_rooms():
         rooms.append({
@@ -144,22 +143,30 @@ def build_state() -> dict[str, Any]:
 
 def _chief(sessions, cfg, default_ref: str, picked: dict[str, str]) -> dict[str, Any]:
     active = next((item for item in sessions if not item.employee_id), None)
+    if active is None:
+        active = get_sessions().create("me", title="Chief")
+        sessions.append(active)
     return {
         "id": "chief",
         "name": "Chief",
         "main": True,
         "role": "主管",
-        "sessionId": active.key if active else "chief",
+        "sessionId": active.key,
         "parts": [],
         "model": picked.get("chief") or default_ref,
         "tasks": [],
     }
 
 
-def _employee_bot(item: dict, sessions, saved: dict, default_ref: str, picked: dict[str, str],
+def _employee_bot(item: dict, sessions, default_ref: str, picked: dict[str, str],
                   chosen_presets: dict[str, str] | None = None) -> dict[str, Any]:
     bound = next((row for row in sessions if row.employee_id == item.get("id")), None)
-    session_id = bound.key if bound else str(saved.get(item.get("id")) or "")
+    if bound is None:
+        manager = get_sessions()
+        bound = manager.create("me", title=str(item.get("name") or item["id"]))
+        bound.employee_id = item["id"]
+        manager.save(bound.key)
+        sessions.append(bound)
     preset_id = (chosen_presets or {}).get(str(item.get("id") or ""), "")
     return {
         "id": item.get("id"),
@@ -167,7 +174,7 @@ def _employee_bot(item: dict, sessions, saved: dict, default_ref: str, picked: d
         "role": item.get("role") or "",
         "duty": item.get("duty") or "",
         "enabled": item.get("enabled") is not False,
-        "sessionId": session_id or item.get("id"),
+        "sessionId": bound.key,
         "parts": [],
         "model": picked.get(str(item.get("id"))) or default_ref,
         "agentPreset": preset_id or None,
