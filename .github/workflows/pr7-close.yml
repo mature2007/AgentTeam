@@ -28,33 +28,33 @@ jobs:
           fi
 
           cat > /tmp/body.md <<'EOF'
-本 PR 的两块内容已经并入 `main`（提交 `35f3826`），所以关闭，不再合并。
+          本 PR 的两块内容已经并入 `main`（提交 `35f3826`），所以关闭，不再合并。
 
-**原样取用的**
+          **原样取用的**
 
-- `bot/state.py`：空数据目录首次打开时为主管和员工建真实会话，`sessionId` 用真实 key
-- `bot/stream.py`：`seen` 初值改 `None`，空会话订阅立即返回初始快照
+          - `bot/state.py`：空数据目录首次打开时为主管和员工建真实会话，`sessionId` 用真实 key
+          - `bot/stream.py`：`seen` 初值改 `None`，空会话订阅立即返回初始快照
 
-这两项修的是真问题，已验证：空目录下 7 个 bot 都拿到真实 `sessionId`，SSE 首帧立即返回。
+          这两项修的是真问题，已验证：空目录下 7 个 bot 都拿到真实 `sessionId`，SSE 首帧立即返回。
 
-**取用但改了执行路径**
+          **取用但改了执行路径**
 
-- `toolkit.py` 注册的 `zhihu_search` 保留（本地工具、子任务只读白名单、岗位策略、动词与参数展示）
-- 执行改为优先走官方 `zhihu-cli`（`wda/zhihu_cli.py`），只有 CLI 未安装时才回退到 HTTP 的 `search_zhihu_result`
-- `zhihu_search.py` 保留 `search_zhihu_result(query) -> (ok, text)`，另加 `search_zhihu(query) -> str` 给对话命令用
+          - `toolkit.py` 注册的 `zhihu_search` 保留（本地工具、子任务只读白名单、岗位策略、动词与参数展示）
+          - 执行改为优先走官方 `zhihu-cli`（`wda/zhihu_cli.py`），只有 CLI 未安装时才回退到 HTTP 的 `search_zhihu_result`
+          - `zhihu_search.py` 保留 `search_zhihu_result(query) -> (ok, text)`，另加 `search_zhihu(query) -> str` 给对话命令用
 
-**按新方案调整的**
+          **按新方案调整的**
 
-- `app.py` 的守卫去掉 `not employee_id`，员工也能用「知乎搜索：关键词」；员工侧先过 `build_toolbox` 的 allowlist 检查
-- 「知乎直答」只在主管对话可用，因为它消耗开放平台额度
-- 主管（`employee_id` 为空或 `chief`）直接放行：主管不是员工档案里的一条记录
+          - `app.py` 的守卫去掉 `not employee_id`，员工也能用「知乎搜索：关键词」；员工侧先过 `build_toolbox` 的 allowlist 检查
+          - 「知乎直答」只在主管对话可用，因为它消耗开放平台额度
+          - 主管（`employee_id` 为空或 `chief`）直接放行：主管不是员工档案里的一条记录
 
-**没取的**
+          **没取的**
 
-- 无。本 PR 的 6 个提交内容都已覆盖。
+          - 无。本 PR 的 6 个提交内容都已覆盖。
 
-验证：`pytest` 49 passed，界面接口 301 个不变，员工会话里「知乎搜索：x」能走到 CLI，冒烟无 JS 报错。
-EOF
+          验证：`pytest` 49 passed，界面接口 301 个不变，员工会话里「知乎搜索：x」能走到 CLI，冒烟无 JS 报错。
+          EOF
 
           gh api -X POST "repos/$REPO/issues/7/comments" -F body=@/tmp/body.md --jq '.id' || echo "comment failed"
           gh api -X PATCH "repos/$REPO/pulls/7" -f state=closed --jq '.state' || echo "close failed"
