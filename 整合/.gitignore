@@ -9,6 +9,10 @@
 # Go 加速器构建产物：由 脚本/构建加速器.py 生成，不进版本库
 /core/bin/
 
+# 官方 CLI 等第三方可执行文件（知乎 CLI 的二进制与 Skill 包）
+# 体积大、平台相关，按 文档/接入知乎CLI.md 自行安装
+/工具/
+
 # Credentials, local overrides and generated artifacts
 .env
 .env.*

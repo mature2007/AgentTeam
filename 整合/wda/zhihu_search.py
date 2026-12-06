@@ -1,4 +1,9 @@
-"""知乎开放平台站内搜索。"""
+"""知乎开放平台站内搜索（HTTP 回退路径）。
+
+主路径已换成官方 zhihu-cli（见 ``wda/zhihu_cli.py``，能力更多：热榜、直答、
+全网搜索）。这里保留是为了「CLI 没装或没跑起来时仍能给出结果」——
+换实现不该让用户从「有结果」变成「一句话都答不上」。
+"""
 import os
 import time
 
@@ -10,7 +15,11 @@ async def search_zhihu(query: str) -> str:
         return "请输入关键词，例如：知乎搜索：机械键盘出海"
     secret = os.getenv("ZHIHU_ACCESS_SECRET", "").strip()
     if not secret:
-        return "请在启动 AgentTeam 的终端设置 ZHIHU_ACCESS_SECRET 后重新启动。"
+        return (
+            "请在启动 AgentTeam 的终端设置 ZHIHU_ACCESS_SECRET 后重新启动。\n"
+            "（也可用官方 zhihu-cli 的 auth set --secret-stdin 存入系统凭据库；"
+            "配好后「知乎热榜」「知乎直答」同样可用。）"
+        )
     try:
         async with httpx.AsyncClient(timeout=15) as client:
             response = await client.get(

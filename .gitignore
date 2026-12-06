@@ -1,11 +1,12 @@
 __pycache__/
 *.py[cod]
 # Local originals. The published branch only tracks 整合/.
-AgentTeam/
-DS-Bot/
-宣发资料/
-文档/
-打开界面.py
-_agentteam/*.rar
+# 注意：这些规则只针对仓库根目录；写成 `文档/` 会连带忽略 整合/文档/ 下的新文件。
+/AgentTeam/
+/DS-Bot/
+/宣发资料/
+/文档/
+/打开界面.py
+/_agentteam/*.rar
 # 生成的桌面启动器：硬编码本机项目路径，不该进版本库
 /Agent Team.py

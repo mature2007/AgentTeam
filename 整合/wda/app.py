@@ -1018,6 +1018,61 @@ class Agent:
             task = asyncio.create_task(self._process_message(msg))
             self._task_sessions[task] = msg.session_key
 
+    async def _zhihu_command(self, text: str) -> str | None:
+        """处理「知乎搜索 / 知乎热榜 / 知乎直答」三条命令。
+
+        返回 None 表示不是知乎命令，交给后面的正常路由。
+        走官方 zhihu-cli（核心模块），CLI 不可用时搜索回退到原来的 HTTP 实现 ——
+        换实现不能让用户从「有结果」变成「一句话都答不上」。
+        """
+        from . import zhihu_cli
+
+        search = re.fullmatch(r"知乎搜索\s*[:：]\s*(.*)", text, re.DOTALL)
+        if search:
+            query = search.group(1).strip()
+            if zhihu_cli.available():
+                try:
+                    return await asyncio.to_thread(zhihu_cli.search, query)
+                except zhihu_cli.ZhihuCliError as exc:
+                    if exc.code != "cli/missing":
+                        return self._zhihu_error(exc)
+            from .zhihu_search import search_zhihu
+
+            return await search_zhihu(query)
+
+        hot = re.fullmatch(r"知乎热榜", text.strip())
+        if hot:
+            if not zhihu_cli.available():
+                return zhihu_cli.install_hint()
+            try:
+                return await asyncio.to_thread(zhihu_cli.hot)
+            except zhihu_cli.ZhihuCliError as exc:
+                return self._zhihu_error(exc)
+
+        answer = re.fullmatch(r"知乎直答\s*[:：]\s*(.*)", text, re.DOTALL)
+        if answer:
+            query = answer.group(1).strip()
+            if not zhihu_cli.available():
+                return zhihu_cli.install_hint()
+            try:
+                return await asyncio.to_thread(zhihu_cli.answer, query)
+            except zhihu_cli.ZhihuCliError as exc:
+                return self._zhihu_error(exc)
+
+        return None
+
+    @staticmethod
+    def _zhihu_error(exc) -> str:
+        """把 CLI 错误说清楚：缺凭证要给申请地址，别只说「失败了」。"""
+        if exc.code == "AUTH_REQUIRED":
+            tail = f"\n申请地址：{exc.action_url}" if exc.action_url else ""
+            return (
+                f"知乎需要 Access Secret：{exc}\n"
+                "配好后重试（环境变量 ZHIHU_ACCESS_SECRET，或 zhihu-cli auth set --secret-stdin）。"
+                f"{tail}"
+            )
+        return f"知乎调用没成功：{exc}（{exc.code}）"
+
     async def _process_message(self, msg: InboundMessage) -> None:
         """运行一条消息并在收尾时做代次保护。"""
         # 清空进行中（几毫秒到几十毫秒）：等它收尾再开始。
@@ -1537,11 +1592,8 @@ class Agent:
         # ---------------- 2. 控制命令
         forum_handoff = (msg.raw or {}).get("via") == "forum_handoff" and not employee_id
         if msg.channel == "local" and not employee_id and not forum_handoff:
-            search = re.fullmatch(r"知乎搜索\s*[:：]\s*(.*)", text, re.DOTALL)
-            if search:
-                from .zhihu_search import search_zhihu
-
-                reply = await search_zhihu(search.group(1).strip())
+            reply = await self._zhihu_command(text)
+            if reply is not None:
                 await self._reply(msg, reply)
                 st.add_assistant(reply)
                 return
